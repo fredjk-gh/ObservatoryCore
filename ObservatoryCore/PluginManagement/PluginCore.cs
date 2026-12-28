@@ -523,7 +523,7 @@ namespace Observatory.PluginManagement
         {
             ExecuteOnUIThread(() =>
             {
-                FormsManager.OpenPluginSettingsForm(plugin);
+                FormsManager.OpenSettingsForm(plugin);
             });
         }
 

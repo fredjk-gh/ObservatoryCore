@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Eto.Drawing;
 using Eto.Forms;
 using Observatory.Framework.Interfaces;
 using Observatory.PluginManagement;
@@ -38,6 +40,14 @@ namespace Observatory.UI.Settings
             if (_expanders.TryGetValue(plugin, out var expander))
             {
                 expander.Expanded = true;
+
+                Application.Instance.AsyncInvoke(async () => {
+                    // If the window is already open and something else was expanded, give time for
+                    // animations to finish before attempting to scroll to another position as collapsing
+                    // an expander above the new one will change the scroll position of the new one.
+                    await Task.Delay(250);
+                    EnsureVisible(((Scrollable)Content), expander);
+                });
             }
         }
 
@@ -122,6 +132,27 @@ namespace Observatory.UI.Settings
                     expander.Expanded = false;
                 }
             }
+        }
+
+        private void EnsureVisible(Scrollable scrollable, Control target)
+        {
+            if (scrollable == null || target == null) return;
+
+            // Get target bounds relative to the scrollable's content
+            var content = scrollable.Content;
+            if (content == null) return;
+
+            var targetLocation = content.PointFromScreen(target.PointToScreen(PointF.Empty));
+            var targetRect = new Rectangle((int)targetLocation.X, (int)targetLocation.Y, target.Width, target.Height);
+            var visibleRect = scrollable.VisibleRect;
+
+            int newY = scrollable.ScrollPosition.Y;
+
+            // Adjust vertical scroll
+            if (targetRect.Top < visibleRect.Top || targetRect.Bottom > visibleRect.Bottom)
+                newY = targetRect.Top;
+
+            scrollable.ScrollPosition = new Point(scrollable.ScrollPosition.X, Math.Max(0, newY));
         }
     }
 }

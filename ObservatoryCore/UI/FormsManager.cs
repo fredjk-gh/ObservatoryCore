@@ -2,6 +2,7 @@
 using Eto.Forms;
 using Observatory.Framework;
 using Observatory.Framework.Interfaces;
+using System;
 
 namespace Observatory.UI
 {
@@ -31,30 +32,44 @@ namespace Observatory.UI
 
         public static void OpenAboutForm(AboutInfo aboutInfo, Icon? icon = null)
         {
-            if (aboutInfo != null)
+            if (aboutInfo is null) return;
+
+            var form = GetFormByTitle($"About {aboutInfo.FullName}");
+
+            if (form?.Visible ?? false)
             {
-                var form = GetFormByTitle($"About {aboutInfo.FullName}");
-                if (form != null)
+                form.BringToFront();
+                form.Focus();
+            }
+            else
+            {
+                var aboutForm = new AboutForm(aboutInfo)
                 {
-                    form.BringToFront();
-                    form.Focus();
-                }
-                else
-                {
-                    var aboutForm = new AboutForm(aboutInfo)
-                    {
-                        Icon = icon ?? Application.Instance.MainForm.Icon,
-                    };
-                    aboutForm.Show();
-                }
+                    Icon = icon ?? Application.Instance.MainForm.Icon,
+                };
+                CentreOnSameScreen(aboutForm);
+                aboutForm.Show();
             }
         }
 
-        public static void OpenPluginSettingsForm(IObservatoryPlugin plugin)
+        public static void OpenSettingsForm(IObservatoryPlugin? plugin = null)
         {
             var mainSettings = Settings.MainSettings.GetMainSettingsWindow();
-            mainSettings.Show();
-            mainSettings.ShowPluginSettings(plugin);
+            if (mainSettings.Visible)
+            {
+                mainSettings.BringToFront();
+                mainSettings.Focus();
+            }
+            else
+            {
+                CentreOnSameScreen(mainSettings);
+                mainSettings.Show();
+            }
+
+            if (plugin is not null)
+                mainSettings.ShowPluginSettings(plugin);
+            else
+                mainSettings.ShowMainSettings();
         }
 
         public static void FocusPluginTabOrWindow(IObservatoryPlugin plugin)
@@ -71,6 +86,79 @@ namespace Observatory.UI
                 // Otherwise, switch the main window to that tab.
                 FindCoreForm()?.FocusPlugin(plugin.ShortName);
             }
+        }
+
+        private static void CentreOnSameScreen(Window window)
+        {
+            if (window is null) return;
+
+            Screen parentScreen = Application.Instance?.MainForm?.Screen ?? Screen.PrimaryScreen;
+            if (parentScreen is null) return;
+
+            RectangleF workArea = parentScreen.WorkingArea;
+            if (workArea.Width <= 0 || workArea.Height <= 0) return;
+
+            (int winW, int winH, bool hasKnownSize) = EstimateWindowSize(window);
+
+            if (hasKnownSize)
+            {
+                window.Location = ComputeCenteredLocation(workArea, winW, winH);
+            }
+            else
+            {
+                // Place on the target monitor first so the window never flashes on the primary display,
+                // then refine centering once native layout produces real bounds.
+                window.Location = new Point((int)Math.Round(workArea.X + 40), (int)Math.Round(workArea.Y + 40));
+
+                void OnShown(object? sender, EventArgs e)
+                {
+                    window.Shown -= OnShown;
+                    if (window.IsDisposed) return;
+
+                    (int actualW, int actualH, bool known) = EstimateWindowSize(window);
+                    if (known)
+                        window.Location = ComputeCenteredLocation(workArea, actualW, actualH);
+                }
+
+                window.Shown += OnShown;
+            }
+        }
+
+        private static (int Width, int Height, bool HasKnownSize) EstimateWindowSize(Window window)
+        {
+            int w = window.Width;
+            int h = window.Height;
+
+            if (w <= 0)
+            {
+                if (window.ClientSize.Width > 0)
+                    w = window.ClientSize.Width + 16;
+                else if (window.MinimumSize.Width > 0)
+                    w = window.MinimumSize.Width;
+            }
+
+            if (h <= 0)
+            {
+                if (window.ClientSize.Height > 0)
+                    h = window.ClientSize.Height + 38;
+                else if (window.MinimumSize.Height > 0)
+                    h = window.MinimumSize.Height;
+            }
+
+            return (w, h, w > 0 && h > 0);
+        }
+
+        private static Point ComputeCenteredLocation(RectangleF workArea, int windowWidth, int windowHeight)
+        {
+            int minX = (int)Math.Ceiling(workArea.X);
+            int minY = (int)Math.Ceiling(workArea.Y);
+            int maxX = Math.Max(minX, (int)Math.Floor(workArea.Right - windowWidth));
+            int maxY = Math.Max(minY, (int)Math.Floor(workArea.Bottom - windowHeight));
+
+            int x = (int)Math.Round(workArea.X + (workArea.Width - windowWidth) / 2f);
+            int y = (int)Math.Round(workArea.Y + (workArea.Height - windowHeight) / 2f);
+
+            return new Point(Math.Clamp(x, minX, maxX), Math.Clamp(y, minY, maxY));
         }
     }
 }

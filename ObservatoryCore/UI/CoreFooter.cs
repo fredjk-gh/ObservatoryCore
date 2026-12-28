@@ -140,9 +140,7 @@ namespace Observatory.UI
             var button = new Button() { Text = "Core Settings" };
             button.Click += (_, _) =>
             {
-                var coreSettings = MainSettings.GetMainSettingsWindow();
-                coreSettings.Show();
-                coreSettings.Focus();
+                FormsManager.OpenSettingsForm();
             };
             return button;
         }

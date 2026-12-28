@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+﻿using System.IO;
 using Eto.Forms;
 using Observatory.Framework.Interfaces;
 using Observatory.PluginManagement;
@@ -15,14 +12,12 @@ namespace Observatory.UI
             ButtonMenuItem settings = new() { Text = $"{plugin.ShortName} Settings" };
             settings.Click += (_, _) =>
             {
-                var mainSettings = Settings.MainSettings.GetMainSettingsWindow();
-                mainSettings.Show();
-                mainSettings.ShowPluginSettings(plugin);
+                FormsManager.OpenSettingsForm(plugin);
             };
 
             ButtonMenuItem about = new() { Text = $"About {plugin.ShortName}" };
             about.Click += (_, _) => {
-                // TODO: Implement about click action
+                FormsManager.OpenAboutForm(plugin.AboutInfo);
             };
 
             ButtonMenuItem folder = new() { Text = $"Open {plugin.ShortName} Data Folder" };

@@ -27,11 +27,11 @@ namespace Observatory.UI.Settings
         public MainSettings()
         {
             Resizable = true;
-            ShowInTaskbar = false;
+            ShowInTaskbar = true;
             WindowStyle = WindowStyle.Utility;
             Title = "Settings";
             AutoSize = true;
-            Size = new(500, 600);
+            Size = new(725, 600);
 
             _pluginSettingsTab = new PluginSettingsTab();
             _tabControl = new TabControl
@@ -57,6 +57,11 @@ namespace Observatory.UI.Settings
         {
             _tabControl.SelectedPage = _pluginSettingsTab;
             _pluginSettingsTab.ShowPluginSettings(plugin);
+        }
+
+        public void ShowMainSettings()
+        {
+            _tabControl.SelectedIndex = 0;
         }
 
         private StackLayoutItem BuildFooter()
