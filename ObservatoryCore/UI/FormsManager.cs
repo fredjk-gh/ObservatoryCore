@@ -33,18 +33,19 @@ namespace Observatory.UI
         public static void PopoutPlugin(IObservatoryPlugin plugin, TabPage tabPage)
         {
             var openForm = FormsManager.GetFormByTitle(plugin.Name);
-            if (openForm is null)
+            if (openForm?.Visible ?? false)
+            {
+                openForm.BringToFront();
+                openForm.Focus();
+            }
+            else
             {
                 var popoutForm = new PopoutForm(tabPage, plugin);
                 // TODO: Re-apply saved position, if any.
                 CentreOnSameScreen(popoutForm);
                 popoutForm.Show();
             }
-            else
-            {
-                openForm.BringToFront();
-                openForm.Focus();
-            }
+
         }
 
         public static void OpenAboutForm(AboutInfo aboutInfo, Icon? icon = null)
