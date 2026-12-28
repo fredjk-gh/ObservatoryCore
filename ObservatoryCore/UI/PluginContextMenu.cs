@@ -40,17 +40,7 @@ namespace Observatory.UI
             ButtonMenuItem popout = new() { Text = $"Popout {plugin.ShortName}" };
             popout.Click += (_, _) =>
             {
-                var openForm = FormsManager.GetFormByTitle(plugin.Name);
-                if (openForm == null)
-                {
-                    var popoutForm = new PopoutForm(tabPage, plugin);
-                    popoutForm.Show();
-                }
-                else
-                {
-                    openForm.BringToFront();
-                    openForm.Focus();
-                }
+                FormsManager.PopoutPlugin(plugin, tabPage);
             };
 
             Items.Add(popout);

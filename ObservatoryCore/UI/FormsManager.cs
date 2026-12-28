@@ -30,6 +30,23 @@ namespace Observatory.UI
             return null;
         }
 
+        public static void PopoutPlugin(IObservatoryPlugin plugin, TabPage tabPage)
+        {
+            var openForm = FormsManager.GetFormByTitle(plugin.Name);
+            if (openForm is null)
+            {
+                var popoutForm = new PopoutForm(tabPage, plugin);
+                // TODO: Re-apply saved position, if any.
+                CentreOnSameScreen(popoutForm);
+                popoutForm.Show();
+            }
+            else
+            {
+                openForm.BringToFront();
+                openForm.Focus();
+            }
+        }
+
         public static void OpenAboutForm(AboutInfo aboutInfo, Icon? icon = null)
         {
             if (aboutInfo is null) return;
