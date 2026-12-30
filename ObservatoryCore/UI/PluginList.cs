@@ -55,7 +55,7 @@ namespace Observatory.UI
 
             pluginStack.AddRow(pluginBox);
 
-            Content = pluginStack;
+            Content = new Scrollable() { Content = pluginStack };
         }
 
         private TableRow BuildPluginRow(IObservatoryPlugin plugin, bool isEnabled)

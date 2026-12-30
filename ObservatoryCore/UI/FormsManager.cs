@@ -102,7 +102,7 @@ namespace Observatory.UI
             else
             {
                 // Otherwise, switch the main window to that tab.
-                FindCoreForm()?.FocusPlugin(plugin.ShortName);
+                FindCoreForm()?.FocusPlugin(plugin);
             }
         }
 

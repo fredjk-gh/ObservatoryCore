@@ -148,9 +148,15 @@ namespace Observatory.UI
             Closing += OnClosing;
         }
 
-        public void FocusPlugin(string pluginName)
+        public void FocusPlugin(IObservatoryPlugin plugin)
         {
-            // TODO: Focus the tab or popout for the named plugin
+            // Called FormsManager.FocusPluginTabOrWindow() after failing to find an open popout window.
+            // We only need to deal with tabs here.
+            if (plugin is null) return;
+
+            // Tabs are added to the map using FULL name in BuildPluginTab; use that here.
+            if (_pluginTabs.TryGetValue(plugin.Name, out TabPage pluginTab))
+                _coreTabs.SelectedPage = pluginTab;
         }
 
         private TabControl BuildCoreTabs()
